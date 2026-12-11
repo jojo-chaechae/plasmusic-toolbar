@@ -25,6 +25,8 @@ Item {
     property int animationMode: LyricsAnimation.None
     property color animationColor: Kirigami.Theme.highlightColor
     property bool seekEnabled: true
+    // Break lines that do not fit onto further rows instead of scrolling them horizontally.
+    property bool wrapLines: false
 
     // Lets panel layouts grow to fit a lyric line before ScrollingText takes over.
     readonly property real contentImplicitWidth: lyricsMetrics.implicitWidth
@@ -58,9 +60,25 @@ Item {
     function centerCurrentLine(animate) {
         if (currentLine < 0 || !lines.length) return
 
+        // Wrapped lines have different heights. Add them up rather than reading the items'
+        // positions, which the Column only updates on the next frame.
+        let lineTop = currentLine * lineHeight
+        let currentHeight = lineHeight
+        let totalHeight = lines.length * lineHeight
+        if (wrapLines) {
+            lineTop = 0
+            totalHeight = 0
+            for (let i = 0; i < lineRepeater.count; ++i) {
+                const item = lineRepeater.itemAt(i)
+                const itemHeight = item ? item.height : lineHeight
+                if (i < currentLine) lineTop += itemHeight
+                else if (i === currentLine) currentHeight = itemHeight
+                totalHeight += itemHeight
+            }
+        }
         const target = Math.max(0, Math.min(
-            currentLine * lineHeight - (height - lineHeight) / 2,
-            flickable.contentHeight - height
+            lineTop - Math.max(0, height - currentHeight) / 2,
+            totalHeight - height
         ))
         if (animate) {
             centerAnimation.stop()
@@ -103,9 +121,10 @@ Item {
         Column {
             id: lyricsColumn
             width: flickable.width
-            height: root.lines.length * root.lineHeight
+            height: root.wrapLines ? implicitHeight : root.lines.length * root.lineHeight
 
             Repeater {
+                id: lineRepeater
                 model: root.lines
                 delegate: Item {
                     id: lineItem
@@ -117,8 +136,37 @@ Item {
                     property real animationProgress: 1
 
                     width: flickable.width
-                    height: root.lineHeight
+                    height: root.wrapLines
+                        ? root.lineHeight + wrapMetrics.implicitHeight * (1 - 1 / wrapMetrics.lineCount)
+                        : root.lineHeight
                     opacity: restingOpacity
+
+                    // Measured in bold, the active line's weight, so that rows keep their height
+                    // when the active line changes.
+                    Text {
+                        id: wrapMetrics
+                        visible: false
+                        width: parent.width
+                        text: root.wrapLines ? lineItem.modelData : ""
+                        font: {
+                            let font = root.lyricFont
+                            font.weight = Font.Bold
+                            return font
+                        }
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+
+                    PlasmaComponents3.Label {
+                        visible: root.wrapLines
+                        width: parent.width
+                        text: root.wrapLines ? lineItem.modelData : ""
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        color: root.textColor
+                        font: lineText.font
+                        horizontalAlignment: root.horizontalAlignment
+                    }
 
                     function restartLineAnimation() {
                         lineAnimation.stop()
@@ -158,6 +206,7 @@ Item {
 
                     ScrollingText {
                         id: lineText
+                        visible: !root.wrapLines
                         anchors.fill: parent
                         maxWidth: parent.width
                         fillAvailableWidth: true
@@ -169,7 +218,7 @@ Item {
                         }
                         color: root.textColor
                         speed: plasmoid.configuration.fullViewTextScrollingSpeed
-                        scrollingEnabled: root.scrollingEnabled && lineItem.active && !lineItem.intermission
+                        scrollingEnabled: !root.wrapLines && root.scrollingEnabled && lineItem.active && !lineItem.intermission
                         scrollDuration: lineItem.active ? root.currentLineDuration : 0
                         horizontalAlignment: root.horizontalAlignment
                     }
@@ -179,7 +228,7 @@ Item {
                         visible: lineItem.active
                                  && !lineItem.intermission
                                  && root.animationMode !== MiniLyrics.LyricsAnimation.None
-                                 && !lineText.overflow
+                                 && (root.wrapLines ? wrapMetrics.lineCount <= 1 : !lineText.overflow)
                         anchors.left: parent.left
                         anchors.top: parent.top
                         width: parent.width * lineItem.animationProgress
@@ -243,5 +292,7 @@ Item {
 
     onCurrentLineChanged: centerCurrentLine(true)
     onHeightChanged: centerCurrentLine(false)
+    onWidthChanged: if (wrapLines) Qt.callLater(() => centerCurrentLine(false))
+    onWrapLinesChanged: Qt.callLater(() => centerCurrentLine(false))
     onLinesChanged: Qt.callLater(() => centerCurrentLine(false))
 }

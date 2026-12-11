@@ -57,6 +57,7 @@ KCM.SimpleKCM {
     property alias cfg_fullViewLyricsAlignment: fullViewLyricsAlignment.value
     property alias cfg_fullViewLyricsFontSize: fullViewLyricsFontSize.value
     property alias cfg_fullViewLyricsLineSpacing: fullViewLyricsLineSpacing.value
+    property alias cfg_fullViewLyricsWrap: fullViewLyricsWrap.checked
     property alias cfg_fullViewLyricsAnimation: fullViewLyricsAnimation.currentIndex
     property alias cfg_fullViewLyricsIntermissionThreshold: fullViewLyricsIntermissionThreshold.value
     property alias cfg_fullViewLyricsRomanization: fullViewLyricsRomanization.value
@@ -208,6 +209,11 @@ KCM.SimpleKCM {
             from: 1.0
             to: 2.5
             stepSize: 0.05
+        }
+
+        CheckBox {
+            id: fullViewLyricsWrap
+            Kirigami.FormData.label: i18n("Wrap long mini-lyrics lines instead of scrolling them")
         }
 
         ComboBox {
