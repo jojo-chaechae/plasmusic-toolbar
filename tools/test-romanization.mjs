@@ -8,6 +8,7 @@
 
 import fs from "fs"
 import vm from "vm"
+import {loadWorker} from "./romanize-worker.mjs"
 
 const LIB = "src/contents/ui/lib"
 
@@ -51,6 +52,7 @@ const CASES = [
     [Hangul, "같이", "gachi"],
     [Hangul, "굳이", "guji"],
     [Hangul, "없다", "eopda"],
+    [Hangul, "없어", "eopseo"],
     [Hangul, "여덟", "yeodeol"],
     [Hangul, "읽어", "ilgeo"],
     [Hangul, "사랑해", "saranghae"],
@@ -88,6 +90,25 @@ const CASES = [
     [Japanese, "誰にも見せずに", "darenimo misezu ni"],
     [Japanese, "この手に隠した思いが", "kono te ni kakushita omoi ga"],
     [Japanese, "目を閉じてみれば", "me o tojite mireba"],
+
+    // Inflected forms of words the dictionaries only list in their plain form.
+    [Japanese, "走れ", "hashire"],
+    [Japanese, "走って", "hashitte"],
+    [Japanese, "待たせ", "matase"],
+    [Japanese, "怖くない", "kowakunai"],
+    [Japanese, "繋いで", "tsunaide"],
+    [Japanese, "揃えば", "soroeba"],
+    [Japanese, "言えなくて", "ienakute"],
+    [Japanese, "見つめて", "mitsumete"],
+    [Japanese, "行って", "itte"],
+    [Japanese, "飛んで", "tonde"],
+    [Japanese, "思い出した", "omoidashita"],
+    [Japanese, "来ない", "konai"],
+    [Japanese, "出会えた", "deaeta"],
+    // Particles and counters that look like inflections.
+    [Japanese, "空から", "sora kara"],
+    [Japanese, "話が", "hanashi ga"],
+    [Japanese, "二つ", "futatsu"],
 
     // Chinese: polyphones resolved by the word list, everything else by the
     // per-character table.
@@ -140,6 +161,24 @@ if (skipped.lines[0] !== "" || skipped.lines[1] !== "" || skipped.lines[2] === "
     console.log(`FAIL  untransliterable lines should come back empty: ${JSON.stringify(skipped.lines)}`)
 }
 
-const total = CASES.length + DETECTION.length + 1
+// The widget runs the libraries through RomanizeWorker.js, where they share one scope. Repeat the
+// cases there: a name clash between libraries only shows up in this setup. A kana line is added
+// to the Japanese ones so that the language is detected as it would be for a song.
+const worker = loadWorker()
+const WORKER_CASES = CASES.filter(([module]) => module !== Kana)
+for (const [module, input, expected] of WORKER_CASES) {
+    let actual
+    try {
+        actual = worker(module === Japanese ? [input, "の"] : [input])[0]
+    } catch (error) {
+        actual = String(error)
+    }
+    if (actual !== expected) {
+        failures += 1
+        console.log(`FAIL  worker: ${input}\n        got  ${actual}\n        want ${expected}`)
+    }
+}
+
+const total = CASES.length + DETECTION.length + 1 + WORKER_CASES.length
 console.log(failures ? `${failures} of ${total} failing` : `all ${total} passing`)
 process.exit(failures ? 1 : 0)

@@ -24,7 +24,7 @@ var TAILS = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l",
 // The same tails when a following ㅇ pulls them into the next syllable's onset:
 // 좋아 is "joa" (the ㅎ drops), 국이 is "gugi" (the ㄱ voices to g).
 var LIAISONS = ["", "g", "kk", "ks", "n", "nj", "n", "d", "r", "lg", "lm", "lb",
-                "ls", "lt", "lp", "r", "m", "b", "bs", "s", "ss", "ng", "j",
+                "ls", "lt", "lp", "r", "m", "b", "ps", "s", "ss", "ng", "j",
                 "ch", "k", "t", "p", ""]
 
 var LEAD_G = 0, LEAD_N = 2, LEAD_D = 3, LEAD_R = 5, LEAD_M = 6, LEAD_S = 9
@@ -91,7 +91,7 @@ function _decompose(code) {
 
 // Romanizes one run of adjacent hangul syllables. Assimilation stops at a word
 // boundary, so callers hand over one run at a time.
-function _romanizeRun(syllables) {
+function _romanizeHangulRun(syllables) {
     var out = ""
     for (var i = 0; i < syllables.length; ++i) {
         var current = syllables[i]
@@ -126,7 +126,7 @@ function romanize(text) {
 
     function flush() {
         if (run.length) {
-            out += _romanizeRun(run)
+            out += _romanizeHangulRun(run)
             run = []
         }
     }

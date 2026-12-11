@@ -99,7 +99,7 @@ function _mora(chars, index) {
 // Romanizes one uninterrupted run of kana. Gemination and the moraic ん look at
 // their neighbours, and a kanji in between hides what that neighbour sounds
 // like, so runs are converted independently of each other.
-function _romanizeRun(run) {
+function _romanizeKanaRun(run) {
     // A lone は or へ between other words is the particle, read "wa" and "e".
     if (run === "は") return "wa"
     if (run === "へ") return "e"
@@ -183,7 +183,7 @@ function romanize(text) {
     var out = ""
     for (var s = 0; s < segments.length; ++s) {
         var segment = segments[s]
-        var rendered = segment.kana ? _romanizeRun(segment.source) : segment.source.split("・").join(" ")
+        var rendered = segment.kana ? _romanizeKanaRun(segment.source) : segment.source.split("・").join(" ")
         var neighbour = s > 0 ? segments[s - 1] : null
         if (neighbour !== null) {
             var boundary = segment.kana
