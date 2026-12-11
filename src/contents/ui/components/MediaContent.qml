@@ -45,20 +45,23 @@ Item {
     signal seekRequested(timestamp: double)
 
     readonly property bool hasLyrics: lyricsVisible && lyricsAvailable
-    readonly property bool hasMedia: albumArtVisible || hasLyrics
+    // Keeps the album cover and the window from resizing whenever lyrics finish loading.
+    property bool reserveLyricsSpace: false
+    readonly property bool lyricsAreaVisible: hasLyrics || (lyricsVisible && reserveLyricsSpace)
+    readonly property bool hasMedia: albumArtVisible || lyricsAreaVisible
     property real imageRatio: 1.0
     property real albumArtHeight: 0 // side of the square box reserved for the album cover
 
-    readonly property bool bothVisible: albumArtVisible && hasLyrics
+    readonly property bool bothVisible: albumArtVisible && lyricsAreaVisible
     readonly property real lyricPixelSize: lyricsFontSize > 0 ? lyricsFontSize : textFont.pixelSize
     // Wrapped lines need room for more than one row to be readable.
     readonly property real minimumLyricsHeight:
         Math.max(Kirigami.Units.gridUnit, lyricPixelSize * lyricsLineSpacing) * (lyricsWrap ? 3 : 1)
     // Shrink the cover instead of drawing over the neighbouring sections when there is little height.
     readonly property real albumArtAllocatedHeight: albumArtVisible
-        ? Math.max(0, Math.min(albumArtHeight, height - (hasLyrics ? minimumLyricsHeight + mediaSpacing : 0)))
+        ? Math.max(0, Math.min(albumArtHeight, height - (lyricsAreaVisible ? minimumLyricsHeight + mediaSpacing : 0)))
         : 0
-    readonly property real lyricsHeight: hasLyrics
+    readonly property real lyricsHeight: lyricsAreaVisible
         ? Math.max(minimumLyricsHeight, height - (albumArtVisible ? albumArtAllocatedHeight + mediaSpacing : 0))
         : 0
 
@@ -75,7 +78,7 @@ Item {
         x: (root.width - width) / 2
         y: root.mediaOrder === MediaContent.MediaOrder.AlbumArtFirst
             ? 0
-            : root.hasLyrics ? root.lyricsHeight + root.mediaSpacing : 0
+            : root.lyricsAreaVisible ? root.lyricsHeight + root.mediaSpacing : 0
         width: Math.min(root.width, root.albumArtHeight)
         height: root.albumArtAllocatedHeight
         sourceComponent: albumArtComponent

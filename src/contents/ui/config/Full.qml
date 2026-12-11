@@ -57,6 +57,7 @@ KCM.SimpleKCM {
     property alias cfg_fullViewLyricsAlignment: fullViewLyricsAlignment.value
     property alias cfg_fullViewLyricsFontSize: fullViewLyricsFontSize.value
     property alias cfg_fullViewLyricsLineSpacing: fullViewLyricsLineSpacing.value
+    property alias cfg_fullViewLyricsReserveSpace: fullViewLyricsReserveSpace.checked
     property alias cfg_fullViewLyricsWrap: fullViewLyricsWrap.checked
     property alias cfg_fullViewLyricsAnimation: fullViewLyricsAnimation.currentIndex
     property alias cfg_fullViewLyricsIntermissionThreshold: fullViewLyricsIntermissionThreshold.value
@@ -209,6 +210,11 @@ KCM.SimpleKCM {
             from: 1.0
             to: 2.5
             stepSize: 0.05
+        }
+
+        CheckBox {
+            id: fullViewLyricsReserveSpace
+            Kirigami.FormData.label: i18n("Keep space for mini-lyrics when there are none")
         }
 
         CheckBox {
@@ -439,7 +445,7 @@ KCM.SimpleKCM {
 
         SpinBox {
             id: fullViewPlayerMaxWidth
-            Kirigami.FormData.label: i18n("Maximum playback section width (0 = no limit):")
+            Kirigami.FormData.label: i18n("Maximum width of progress bar, volume and controls (0 = no limit):")
             from: 0
             to: 2000
             stepSize: 10

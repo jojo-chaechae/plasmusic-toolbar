@@ -483,6 +483,7 @@ Item {
             lyricsAlignment: root.lyricsAlignment
             lyricsFontSize: root.lyricsFontSize
             lyricsLineSpacing: root.lyricsLineSpacing
+            reserveLyricsSpace: plasmoid.configuration.fullViewLyricsReserveSpace
             lyricsWrap: plasmoid.configuration.fullViewLyricsWrap
             lyricsAnimation: root.lyricsAnimation
             lyricsAnimationColor: imageColors.hlColor
