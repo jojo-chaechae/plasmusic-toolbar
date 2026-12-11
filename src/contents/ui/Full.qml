@@ -172,7 +172,9 @@ Item {
     // Store the original theme colors (root keeps default Kirigami.Theme.inherit: true)
     readonly property color _originalTextColor: Kirigami.Theme.textColor
     readonly property color _originalHighlightColor: Kirigami.Theme.highlightColor
-    readonly property color playbackAccentColor: imageColors.dominant.a > 0
+    // The progress and volume sliders follow the KDE highlight color unless album colors are requested.
+    readonly property bool slidersUseAlbumColor: plasmoid.configuration.fullViewSlidersUseAlbumColor
+    readonly property color playbackAccentColor: slidersUseAlbumColor && imageColors.dominant.a > 0
         ? imageColors.dominant : _originalHighlightColor
 
     // Keep a color sampler alive even when album-art-as-background is disabled.
