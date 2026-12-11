@@ -23,6 +23,11 @@ Item {
     implicitWidth: songAndArtistText.implicitWidth
     implicitHeight: songAndArtistText.implicitHeight
 
+    // Width needed to show both lines in full. Checks the text rather than the lines' visibility,
+    // which is also false while the panel shows lyrics instead.
+    readonly property real naturalWidth: Math.max(firstLine.text ? firstLine.naturalWidth : 0,
+                                                  secondLine.text ? secondLine.naturalWidth : 0)
+
     property var maxWidth: undefined
     property alias scrollingBehaviour: firstLine.overflowBehaviour
     property alias scrollingSpeed: firstLine.speed
@@ -130,6 +135,7 @@ Item {
 
         // second row of text
         ScrollingText {
+            id: secondLine
             Layout.alignment: textAlignment
 
             visible: text.length !== 0

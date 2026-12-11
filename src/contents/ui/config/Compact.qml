@@ -28,6 +28,7 @@ KCM.SimpleKCM {
     property alias cfg_panelLyricsRomanization: panelLyricsRomanization.value
     property alias cfg_panelItemOrder: panelItemOrder.currentIndex
     property alias cfg_iconInPanel: iconInPanel.checked
+    property alias cfg_fitSongTextInPanel: fitSongTextInPanel.checked
     property alias cfg_maxSongWidthInPanel: maxSongWidthInPanel.value
     property alias cfg_songTextFixedWidth: songTextFixedWidth.value
     property alias cfg_useSongTextFixedWidth: useSongTextFixedWidth.checked
@@ -529,6 +530,13 @@ KCM.SimpleKCM {
             to: 1000
             Kirigami.FormData.label: i18n("max width:")
             enabled: !useSongTextFixedWidth.checked && panelTextMode.value !== 4
+        }
+
+        CheckBox {
+            id: fitSongTextInPanel
+            Kirigami.FormData.label: i18n("Expand to fit song info")
+            enabled: !useSongTextFixedWidth.checked && !fillAvailableSpaceCheckbox.checked
+                && panelTextMode.value !== 2 && panelTextMode.value !== 4
         }
 
         Item {
