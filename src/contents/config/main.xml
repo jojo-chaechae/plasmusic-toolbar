@@ -256,6 +256,12 @@
             <default>100</default>
         </entry>
         <entry name="fullViewMaxWidth" type="Int">
+            <default>800</default>
+        </entry>
+        <entry name="fullViewAlbumMaxSize" type="Int">
+            <default>300</default>
+        </entry>
+        <entry name="fullViewPlayerMaxWidth" type="Int">
             <default>300</default>
         </entry>
         <entry name="fullViewMinHeight" type="Int">

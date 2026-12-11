@@ -41,6 +41,8 @@ KCM.SimpleKCM {
     property alias cfg_fullViewVerticalOrder: verticalOrderControl.verticalOrderValue
     property alias cfg_fullViewMinWidth: fullViewMinWidth.value
     property alias cfg_fullViewMaxWidth: fullViewMaxWidth.value
+    property alias cfg_fullViewAlbumMaxSize: fullViewAlbumMaxSize.value
+    property alias cfg_fullViewPlayerMaxWidth: fullViewPlayerMaxWidth.value
     property alias cfg_fullViewMinHeight: fullViewMinHeight.value
     property alias cfg_fullViewMaxHeight: fullViewMaxHeight.value
     property alias cfg_showPlayerSelector: showPlayerSelector.checked
@@ -127,6 +129,14 @@ KCM.SimpleKCM {
             to: 26
             stepSize: 2
             Kirigami.FormData.label: i18n("Album cover radius:")
+        }
+
+        SpinBox {
+            id: fullViewAlbumMaxSize
+            Kirigami.FormData.label: i18n("Maximum album cover size (0 = no limit):")
+            from: 0
+            to: 2000
+            stepSize: 10
         }
 
         SpinBox {
@@ -417,6 +427,14 @@ KCM.SimpleKCM {
             id: fullViewMaxWidth
             Kirigami.FormData.label: i18n("Maximum resizable width:")
             from: fullViewMinWidth.value
+            to: 2000
+            stepSize: 10
+        }
+
+        SpinBox {
+            id: fullViewPlayerMaxWidth
+            Kirigami.FormData.label: i18n("Maximum playback section width (0 = no limit):")
+            from: 0
             to: 2000
             stepSize: 10
         }

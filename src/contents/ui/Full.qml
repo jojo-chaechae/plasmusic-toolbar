@@ -114,30 +114,31 @@ Item {
     // Kept in sync with the playback controls' natural width by the controls component
     property int controlsMinWidth: 0
 
-    // Stable (width-independent) preferred thumbnail height, referenced to the min width, so that
-    // resizing the popup width doesn't drag the height along with it (the "aspect ratio lock").
-    readonly property real mediaImageRatio: mediaTop.item ? mediaTop.item.imageRatio
-        : mediaBottom.item ? mediaBottom.item.imageRatio : 1.0
-    readonly property real naturalThumbHeight: thumbnailVisible && mediaImageRatio > 0
-        ? effectiveMinWidth / mediaImageRatio
-        : 0
-    // The media artwork follows the current popup width. naturalThumbHeight remains
-    // the width-independent floor used by the resize constraints below.
+    // Size limits for the album cover and the playback section, so that a wider window only gives
+    // more room to the lyrics. 0 means no limit.
+    readonly property int albumMaxSize: plasmoid.configuration.fullViewAlbumMaxSize
+    readonly property int playerMaxWidth: plasmoid.configuration.fullViewPlayerMaxWidth
+
+    // The album cover gets a square box regardless of the image's aspect ratio: covers of any
+    // shape are fitted inside it, so they cannot push the lyrics or the playback section around.
+    function albumBoxSize(availableWidth) {
+        if (!thumbnailVisible) return 0
+        return albumMaxSize > 0 ? Math.min(availableWidth, albumMaxSize) : availableWidth
+    }
+    readonly property real naturalThumbHeight: albumBoxSize(effectiveMinWidth)
     readonly property real mediaArtHeight: {
         const mediaWidth = mediaPosition === 0 ? mediaTop.width : mediaBottom.width
-        return thumbnailVisible && mediaImageRatio > 0 && mediaWidth > 0
-            ? mediaWidth / mediaImageRatio
-            : naturalThumbHeight
+        return mediaWidth > 0 ? albumBoxSize(mediaWidth) : naturalThumbHeight
     }
-    // Height floor that keeps the fixed content (everything except the flexible thumbnail) from clipping.
-    readonly property real fixedContentHeight: Math.max(0, column.implicitHeight - naturalThumbHeight)
+    // Height of everything except the album cover, which shrinks when the window is short.
+    readonly property real fixedContentHeight: Math.max(0, column.implicitHeight - mediaArtHeight)
 
     readonly property real initialPreferredWidth: plasmoid.configuration.fullViewWidth > 0
         ? Math.min(Math.max(plasmoid.configuration.fullViewWidth, effectiveMinWidth), maximumWidth)
         : effectiveMinWidth
     readonly property real initialPreferredHeight: plasmoid.configuration.fullViewHeight > 0
         ? Math.min(Math.max(plasmoid.configuration.fullViewHeight, configMinHeight), maximumHeight)
-        : Math.max(configMinHeight, fixedContentHeight)
+        : Math.min(Math.max(configMinHeight, fixedContentHeight + naturalThumbHeight), maximumHeight)
     property real preferredWidth: initialPreferredWidth
     property real preferredHeight: initialPreferredHeight
     property bool sizeInitialized: false
@@ -342,6 +343,9 @@ Item {
         ColumnLayout {
             id: contentColumn
             Layout.fillWidth: true
+            Layout.maximumWidth: root.playerMaxWidth > 0
+                ? Math.max(root.playerMaxWidth, root.contentMinWidth) : Number.POSITIVE_INFINITY
+            Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: root.contentVerticalPadding
             Layout.bottomMargin: root.contentVerticalPadding
             Layout.preferredHeight: implicitHeight
