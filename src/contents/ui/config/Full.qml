@@ -28,6 +28,7 @@ KCM.SimpleKCM {
     property alias cfg_fullViewThumbnailVisible: fullViewThumbnailVisible.checked
     property alias cfg_fullViewAlbumCoverClickToRaise: fullViewAlbumCoverClickToRaise.checked
     property alias cfg_fullViewProgressBarVisible: fullViewProgressBarVisible.checked
+    property alias cfg_fullViewSlidersUseAlbumColor: fullViewSlidersUseAlbumColor.checked
     property alias cfg_fullViewVolumeControlVisible: fullViewVolumeControlVisible.checked
     property alias cfg_fullViewShuffleVisible: fullViewShuffleVisible.checked
     property alias cfg_fullViewPlaybackControlsVisible: fullViewPlaybackControlsVisible.checked
@@ -345,6 +346,11 @@ KCM.SimpleKCM {
         CheckBox {
             id: fullViewVolumeControlVisible
             Kirigami.FormData.label: i18n("Show volume control")
+        }
+
+        CheckBox {
+            id: fullViewSlidersUseAlbumColor
+            Kirigami.FormData.label: i18n("Use album cover color for sliders")
         }
 
         CheckBox {
