@@ -26,7 +26,9 @@ KCM.SimpleKCM {
     property alias cfg_panelMiniLyricsAnimation: panelMiniLyricsAnimation.value
     property alias cfg_panelMiniLyricsClickable: panelMiniLyricsClickable.checked
     property alias cfg_panelLyricsRomanization: panelLyricsRomanization.value
+    property alias cfg_panelItemOrder: panelItemOrder.currentIndex
     property alias cfg_iconInPanel: iconInPanel.checked
+    property alias cfg_fitSongTextInPanel: fitSongTextInPanel.checked
     property alias cfg_maxSongWidthInPanel: maxSongWidthInPanel.value
     property alias cfg_songTextFixedWidth: songTextFixedWidth.value
     property alias cfg_useSongTextFixedWidth: useSongTextFixedWidth.checked
@@ -58,6 +60,19 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Panel layout")
         }
 
+        ComboBox {
+            id: panelItemOrder
+            Kirigami.FormData.label: i18n("Panel item order:")
+            model: [
+                i18n("Icon, text, controls"),
+                i18n("Icon, controls, text"),
+                i18n("Text, icon, controls"),
+                i18n("Text, controls, icon"),
+                i18n("Controls, icon, text"),
+                i18n("Controls, text, icon")
+            ]
+        }
+
         RowLayout {
             Kirigami.FormData.label: i18n("Fill available space in the panel")
             CheckBox {
@@ -65,7 +80,7 @@ KCM.SimpleKCM {
             }
             Kirigami.ContextualHelpButton {
                 toolTipText: i18n(
-                    "The widget fills all available width in the horizontal panel (or height in the vertical panel);  the icon is aligned to the left (or top) and the playback controls are aligned to the right (or bottom); The song text can be positioned based on user preference."
+                    "The widget fills all available width in a horizontal panel (or height in a vertical panel). The text expands to fill the remaining space and can be positioned based on user preference."
                 )
             }
         }
@@ -515,6 +530,13 @@ KCM.SimpleKCM {
             to: 1000
             Kirigami.FormData.label: i18n("max width:")
             enabled: !useSongTextFixedWidth.checked && panelTextMode.value !== 4
+        }
+
+        CheckBox {
+            id: fitSongTextInPanel
+            Kirigami.FormData.label: i18n("Expand to fit song info")
+            enabled: !useSongTextFixedWidth.checked && !fillAvailableSpaceCheckbox.checked
+                && panelTextMode.value !== 2 && panelTextMode.value !== 4
         }
 
         Item {

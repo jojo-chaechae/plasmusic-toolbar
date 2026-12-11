@@ -8,6 +8,8 @@ Item {
     property double songPosition: 0;  // Last song position detected in microseconds
     property double songLength: 0;  // Length of the entire song in microseconds;
     property bool playing: false;
+    // Some players report a position past the end of the track.
+    readonly property bool brokenData: songLength < songPosition
     property color accentColor: Kirigami.Theme.highlightColor
     property alias enableChangePosition: timeTrackSlider.enabled;
     property alias refreshInterval: timer.interval;
@@ -80,10 +82,10 @@ Item {
                 changingPosition = false
             }
 
-            // Disable the slider events when songLength is 0 or less
+            // Disable the slider events when songLength is 0 or less, or does not match the position
             Loader {
                 anchors.fill: parent
-                sourceComponent: container.songLength <= 0 ? sliderDisabler : null
+                sourceComponent: container.songLength <= 0 || container.brokenData ? sliderDisabler : null
                 Component {
                     id: sliderDisabler
                     MouseArea {
@@ -99,7 +101,7 @@ Item {
             Layout.preferredWidth: parent.width
             id: timeLabels
             function formatDuration(duration) {
-                if (container.songLength <= 0) {
+                if (container.songLength <= 0 || duration < 0) {
                     return "-:--"
                 }
 
@@ -110,11 +112,11 @@ Item {
 
             PlasmaComponents3.Label {
                 Layout.alignment: Qt.AlignLeft
-                text: timeLabels.formatDuration(container.songPosition)
+                text: timeLabels.formatDuration(container.brokenData ? -1 : container.songPosition)
             }
             PlasmaComponents3.Label {
                 Layout.alignment: Qt.AlignRight
-                text: timeLabels.formatDuration(container.songLength - container.songPosition)
+                text: timeLabels.formatDuration(container.brokenData ? container.songLength : container.songLength - container.songPosition)
             }
         }
     }

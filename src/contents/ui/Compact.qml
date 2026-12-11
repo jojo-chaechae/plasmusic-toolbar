@@ -14,6 +14,11 @@ Item {
 
     readonly property bool horizontal: widget.formFactor === PlasmaCore.Types.Horizontal
     readonly property bool fillAvailableSpace: plasmoid.configuration.fillAvailableSpace
+    // Each entry gives the positions of the icon, the text and the controls.
+    readonly property var panelOrders: [[0, 1, 2], [0, 2, 1], [1, 0, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]]
+    readonly property var panelOrder: panelOrders[plasmoid.configuration.panelItemOrder] || panelOrders[0]
+    // Song info and lyrics shown side by side share a limited width, so fitting does not apply there.
+    readonly property bool fitSongText: plasmoid.configuration.fitSongTextInPanel && panelTextMode !== 2
     readonly property int panelTextMode: plasmoid.configuration.panelTextMode
     readonly property bool panelTextHoverSwap: plasmoid.configuration.panelTextHoverSwap
     readonly property int panelTextLineCount: plasmoid.configuration.panelTextLineCount
@@ -193,6 +198,9 @@ Item {
 
             Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
 
+            Layout.column: horizontal ? panelOrder[0] : 0
+            Layout.row: horizontal ? 0 : panelOrder[0]
+
             size: compact.iconSize
             icon: plasmoid.configuration.panelIcon
             imageUrl: player.artUrl
@@ -209,6 +217,8 @@ Item {
         // This item is used to fill the available space when the song text is not enabled.
         Item {
             visible: !compact.showSongInfo && !compact.showLyrics && fillAvailableSpace
+            Layout.column: horizontal ? panelOrder[1] : 0
+            Layout.row: horizontal ? 0 : panelOrder[1]
             Layout.fillHeight: true
             Layout.fillWidth: true
         }
@@ -216,6 +226,8 @@ Item {
         GridLayout {
             id: panelTextGrid
             visible: compact.showSongInfo || compact.showLyrics
+            Layout.column: horizontal ? panelOrder[1] : 0
+            Layout.row: horizontal ? 0 : panelOrder[1]
             columns: horizontal && panelTextLineCount === 1 && panelTextMode === 2 ? 2 : 1
             rows: horizontal && panelTextLineCount === 1 && panelTextMode === 2 ? 1 : 2
             rowSpacing: panelTextMode === 2 && panelTextLineCount === 2 ? 0 : Kirigami.Units.smallSpacing
@@ -223,7 +235,10 @@ Item {
             readonly property real panelLineHeight: Math.max(Kirigami.Units.gridUnit, baseFont.pixelSize * 1.35)
             readonly property real configuredTextWidth: Math.max(1, plasmoid.configuration.maxSongWidthInPanel)
             readonly property real lyricWidth: Math.min(lyricsView.contentImplicitWidth, configuredTextWidth)
-            readonly property real songWidth: Math.min(songAndArtistText.implicitWidth, configuredTextWidth)
+            // Only the song info may exceed the configured width; lyrics stay within it.
+            readonly property real maximumTextWidth: compact.fitSongText
+                ? Math.max(configuredTextWidth, Math.ceil(songAndArtistText.naturalWidth)) : configuredTextWidth
+            readonly property real songWidth: Math.min(songAndArtistText.implicitWidth, maximumTextWidth)
             readonly property real stableWidth: {
                 let width = 0
                 if (panelTextHoverSwap && panelTextMode !== 2) {
@@ -235,7 +250,7 @@ Item {
                 } else {
                     width = compact.showLyrics ? lyricWidth : songWidth
                 }
-                return Math.min(width, configuredTextWidth)
+                return Math.min(width, maximumTextWidth)
             }
             Layout.preferredWidth: horizontal && songGrid.useFixedWidth
                 ? songGrid.fxdWidth
@@ -245,7 +260,7 @@ Item {
                 ? songGrid.fxdWidth : 0
             Layout.maximumWidth: horizontal && songGrid.useFixedWidth
                 ? songGrid.fxdWidth
-                : horizontal && !compact.fillAvailableSpace ? configuredTextWidth : -1
+                : horizontal && !compact.fillAvailableSpace ? maximumTextWidth : -1
             Layout.preferredHeight: horizontal && combinedTwoLines ? panelLineHeight * 2 : -1
             Layout.fillHeight: !combinedTwoLines || fillAvailableSpace
             Layout.fillWidth: !horizontal || (fillAvailableSpace && !songGrid.useFixedWidth)
@@ -305,6 +320,7 @@ Item {
                         if (fillAvailableSpace || songGrid.useFixedWidth || panelTextMode === 2) {
                             return songGrid.length
                         }
+                        if (compact.fitSongText) return Math.ceil(songAndArtistText.naturalWidth)
                         return plasmoid.configuration.maxSongWidthInPanel
                     }
                     scrollingBehaviour: plasmoid.configuration.textScrollingBehaviour
@@ -424,6 +440,8 @@ Item {
         }
 
         GridLayout {
+            Layout.column: horizontal ? panelOrder[2] : 0
+            Layout.row: horizontal ? 0 : panelOrder[2]
             columns: horizontal ? grid.children.length : 1
             rows: horizontal ? 1 : grid.children.length
             columnSpacing: spaceBetweenControlsInPanel ? Kirigami.Units.smallSpacing : 0
