@@ -213,6 +213,12 @@
         <entry name="fullViewLyricsLineSpacing" type="Double">
             <default>1.35</default>
         </entry>
+        <entry name="fullViewLyricsReserveSpace" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="fullViewLyricsWrap" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="fullViewLyricsAnimation" type="Int">
             <default>0</default>
         </entry>
@@ -256,6 +262,12 @@
             <default>100</default>
         </entry>
         <entry name="fullViewMaxWidth" type="Int">
+            <default>800</default>
+        </entry>
+        <entry name="fullViewAlbumMaxSize" type="Int">
+            <default>300</default>
+        </entry>
+        <entry name="fullViewPlayerMaxWidth" type="Int">
             <default>300</default>
         </entry>
         <entry name="fullViewMinHeight" type="Int">

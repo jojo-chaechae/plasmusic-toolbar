@@ -41,6 +41,8 @@ KCM.SimpleKCM {
     property alias cfg_fullViewVerticalOrder: verticalOrderControl.verticalOrderValue
     property alias cfg_fullViewMinWidth: fullViewMinWidth.value
     property alias cfg_fullViewMaxWidth: fullViewMaxWidth.value
+    property alias cfg_fullViewAlbumMaxSize: fullViewAlbumMaxSize.value
+    property alias cfg_fullViewPlayerMaxWidth: fullViewPlayerMaxWidth.value
     property alias cfg_fullViewMinHeight: fullViewMinHeight.value
     property alias cfg_fullViewMaxHeight: fullViewMaxHeight.value
     property alias cfg_showPlayerSelector: showPlayerSelector.checked
@@ -55,6 +57,8 @@ KCM.SimpleKCM {
     property alias cfg_fullViewLyricsAlignment: fullViewLyricsAlignment.value
     property alias cfg_fullViewLyricsFontSize: fullViewLyricsFontSize.value
     property alias cfg_fullViewLyricsLineSpacing: fullViewLyricsLineSpacing.value
+    property alias cfg_fullViewLyricsReserveSpace: fullViewLyricsReserveSpace.checked
+    property alias cfg_fullViewLyricsWrap: fullViewLyricsWrap.checked
     property alias cfg_fullViewLyricsAnimation: fullViewLyricsAnimation.currentIndex
     property alias cfg_fullViewLyricsIntermissionThreshold: fullViewLyricsIntermissionThreshold.value
     property alias cfg_fullViewLyricsRomanization: fullViewLyricsRomanization.value
@@ -130,6 +134,14 @@ KCM.SimpleKCM {
         }
 
         SpinBox {
+            id: fullViewAlbumMaxSize
+            Kirigami.FormData.label: i18n("Maximum album cover size (0 = no limit):")
+            from: 0
+            to: 2000
+            stepSize: 10
+        }
+
+        SpinBox {
             id: fullViewMediaPadding
             Kirigami.FormData.label: i18n("Album art and lyrics padding:")
             from: 0
@@ -198,6 +210,16 @@ KCM.SimpleKCM {
             from: 1.0
             to: 2.5
             stepSize: 0.05
+        }
+
+        CheckBox {
+            id: fullViewLyricsReserveSpace
+            Kirigami.FormData.label: i18n("Keep space for mini-lyrics when there are none")
+        }
+
+        CheckBox {
+            id: fullViewLyricsWrap
+            Kirigami.FormData.label: i18n("Wrap long mini-lyrics lines instead of scrolling them")
         }
 
         ComboBox {
@@ -417,6 +439,14 @@ KCM.SimpleKCM {
             id: fullViewMaxWidth
             Kirigami.FormData.label: i18n("Maximum resizable width:")
             from: fullViewMinWidth.value
+            to: 2000
+            stepSize: 10
+        }
+
+        SpinBox {
+            id: fullViewPlayerMaxWidth
+            Kirigami.FormData.label: i18n("Maximum width of progress bar, volume and controls (0 = no limit):")
+            from: 0
             to: 2000
             stepSize: 10
         }
